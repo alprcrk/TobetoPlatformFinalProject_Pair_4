@@ -1,10 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Business.Abstracts;
+using Business.BusinessAspects.Autofac;
 using Business.Dtos.User.Requests;
 using Business.Dtos.User.Responses;
 using Business.Rules;
 using Core.DataAccess.Paging;
 using Core.Entities.Abstract;
+using Core.Utilities.Security.Hashing;
 using DataAccess.Abstracts;
 using Entities.Concretes;
 
@@ -33,6 +35,7 @@ namespace Business.Concretes
             return _mapper.Map<CreatedUserResponse>(createdUser);
         }
 
+        [SecuredOperation("admin")]
         public async Task<Paginate<GetListUserResponse>> GetListAsync()
         {
             var data = await _userDal.GetListAsync();
@@ -52,6 +55,13 @@ namespace Business.Concretes
 
             User user = await _userDal.GetAsync(p => p.Id == updateUserRequest.Id);
             _mapper.Map(updateUserRequest, user);
+            // Password alanı entity'de olmadığı için eskiden sessizce yok sayılıyordu
+            if (!string.IsNullOrWhiteSpace(updateUserRequest.Password))
+            {
+                HashingHelper.CreatePasswordHash(updateUserRequest.Password, out byte[] passwordHash, out byte[] passwordSalt);
+                user.PasswordHash = passwordHash;
+                user.PasswordSalt = passwordSalt;
+            }
             await _userDal.UpdateAsync(user);
             return _mapper.Map<UpdatedUserResponse>(user);
         }

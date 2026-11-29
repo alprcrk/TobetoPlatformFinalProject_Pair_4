@@ -1,5 +1,6 @@
-﻿using Business.Constants;
+using Business.Constants;
 using Castle.DynamicProxy;
+using Core.CrossCuttingConcerns.Exceptions.Types;
 using Core.Extensions;
 using Core.Utilities.Interceptors;
 using Core.Utilities.IoC;
@@ -24,15 +25,17 @@ namespace Business.BusinessAspects.Autofac
         protected override void OnBefore(IInvocation invocation)
         {
             //kullanıcının yetkisi(claim) olup olmadığını kontrol ediyor
-            var roleClaims = _httpContextAccessor.HttpContext.User.ClaimRoles();
+            var user = _httpContextAccessor.HttpContext?.User;
+            var roleClaims = user?.ClaimRoles() ?? new List<string>();
             foreach (var role in _roles)
             {
-                if (roleClaims.Contains(role))
+                if (roleClaims.Contains(role.Trim()))
                 {
                     return;
                 }
             }
-            throw new Exception(BusinessMessages.AuthorizationDenied);
+            // Genel Exception yerine AuthorizationException: istemciye 500 değil 403 döner
+            throw new AuthorizationException(BusinessMessages.AuthorizationDenied);
         }
     }
 }

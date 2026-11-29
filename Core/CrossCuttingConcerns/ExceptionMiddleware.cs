@@ -1,9 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
 using Core.CrossCuttingConcerns.Exceptions.Handlers;
 using Microsoft.AspNetCore.Http;
 
@@ -12,12 +6,10 @@ namespace Core.CrossCuttingConcerns
     public class ExceptionMiddleware
     {
         private readonly RequestDelegate _next;
-        private readonly HttpExceptionHandler _httpExceptionHandler;
 
         public ExceptionMiddleware(RequestDelegate next)
         {
             _next = next;
-            _httpExceptionHandler = new HttpExceptionHandler();
         }
 
         public async Task Invoke(HttpContext context)
@@ -28,16 +20,19 @@ namespace Core.CrossCuttingConcerns
             }
             catch (Exception exception)
             {
+                if (context.Response.HasStarted)
+                    throw;
                 await HandleExceptionAsync(context.Response, exception);
             }
-
         }
 
-        private Task HandleExceptionAsync(HttpResponse response, Exception exception)
+        private static Task HandleExceptionAsync(HttpResponse response, Exception exception)
         {
             response.ContentType = "application/json";
-            _httpExceptionHandler.Response = response;
-            return _httpExceptionHandler.HandleExceptionAsync(exception);
+            // Middleware tek örnek (singleton) çalışır; eşzamanlı isteklerde cevapların
+            // karışmaması için her hata için yeni bir handler oluşturulur.
+            var handler = new HttpExceptionHandler { Response = response };
+            return handler.HandleExceptionAsync(exception);
         }
     }
 }

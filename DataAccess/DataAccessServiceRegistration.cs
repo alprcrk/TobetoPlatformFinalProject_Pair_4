@@ -1,4 +1,4 @@
-﻿using Core.Utilities.Security.JWT;
+using Core.Utilities.Security.JWT;
 using DataAccess.Abstracts;
 using DataAccess.Concretes;
 using DataAccess.Contexts;
@@ -57,7 +57,6 @@ namespace DataAccess
             services.AddScoped<IInstructorSessionDal, EfInsturctorSessionDal>();
             services.AddScoped<ILiveContentDal, EfLiveContentDal>();
             services.AddScoped<IPasswordResetDal, EfPasswordResetDal>();
-            services.AddScoped<ISessionDal, EfSessionDal>();
             services.AddScoped<ISessionDal, EfSessionDal>();
             services.AddScoped<IUserCalendarDal, EfUserCalendarDal>();
 

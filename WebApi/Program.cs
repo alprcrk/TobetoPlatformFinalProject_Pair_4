@@ -10,6 +10,7 @@ using Core.Utilities.Security.Encryption;
 using Core.Utilities.Security.JWT;
 using DataAccess;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
@@ -18,12 +19,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddBusinessServices();
 builder.Services.AddDataAccessServices(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    // Tüm endpoint'ler varsayılan olarak giriş ister; herkese açık olanlar [AllowAnonymous] ile işaretlenir
+    options.Filters.Add(new AuthorizeFilter());
+});
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         In = ParameterLocation.Header,
@@ -31,33 +35,39 @@ builder.Services.AddSwaggerGen(options =>
         Name = "Authorization",
         Type = SecuritySchemeType.Http,
         Scheme = "Bearer"
-
     });
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
                 {
-                    {
-                        new OpenApiSecurityScheme
-                        {
-                            Reference = new OpenApiReference
-                            {
-                                Type = ReferenceType.SecurityScheme,
-                                Id = "Bearer"
-                            }
-
-                        },
-                        new List<string>()
-                    }
-                });
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new List<string>()
+        }
+    });
 });
 
 builder.Host.UseServiceProviderFactory(new AutofacServiceProviderFactory());
 builder.Host.ConfigureContainer<ContainerBuilder>(myBuilder => myBuilder.RegisterModule(new AutofacBusinessModule()));
+
+// CORS: izin verilen adresler appsettings'teki "Cors:AllowedOrigins" listesinden okunur.
+// PUT ve DELETE isteklerinin tarayıcıdan geçebilmesi için AllowAnyMethod gereklidir.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 builder.Services.AddCors(option =>
 {
     option.AddDefaultPolicy(configure =>
     {
-        configure.AllowAnyOrigin();
+        if (allowedOrigins.Length > 0)
+            configure.WithOrigins(allowedOrigins);
+        else
+            configure.AllowAnyOrigin();
         configure.AllowAnyHeader();
+        configure.AllowAnyMethod();
     });
 });
 
@@ -80,11 +90,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddDependencyResolvers(new ICoreModule[]
 {
     new CoreModule()
-    // yeni eklenecek mod�lleri buraya ekleyebiliriz
+    // yeni eklenecek modülleri buraya ekleyebiliriz
 });
 
 var app = builder.Build();
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -95,10 +104,9 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors();
 app.ConfigureCustomExceptionMiddleware();
-app.UseAuthorization();
+// Sıra önemli: önce kimlik doğrulama (kim?), sonra yetkilendirme (izinli mi?)
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
-
 
 app.Run();

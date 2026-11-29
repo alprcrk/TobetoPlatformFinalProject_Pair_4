@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Business.Abstracts;
 using Business.Constants;
 using Business.Dtos.Auth.Requests;
@@ -6,6 +6,7 @@ using Business.Dtos.Auth.Responses;
 using Business.Dtos.Course.Requests;
 using Business.Dtos.Course.Responses;
 using Business.Dtos.User.Requests;
+using Business.Dtos.User.Responses;
 using Business.Rules;
 using Business.ValidationRules.FluentValidation;
 using Core.Aspects.Autofac.Validation;
@@ -55,7 +56,10 @@ namespace Business.Concretes
             HashingHelper.CreatePasswordHash(userRegisterRequest.Password, out userRegisterRequest.passwordHash, out userRegisterRequest.passwordSalt);
             User user = _mapper.Map<User>(userRegisterRequest);
             CreateUserRequest createUserRequest = _mapper.Map<CreateUserRequest>(user);
-            await _userService.AddAsync(createUserRequest);
+            CreatedUserResponse createdUser = await _userService.AddAsync(createUserRequest);
+            // Token, veritabanına kaydedilen kullanıcının Id'siyle üretilmeli
+            // (eskiden kaydedilmemiş nesnenin boş Guid'i kullanılıyordu)
+            user.Id = createdUser.Id;
             return user;
         }
     }

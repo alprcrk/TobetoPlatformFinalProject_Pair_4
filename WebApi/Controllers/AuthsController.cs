@@ -1,5 +1,6 @@
-﻿using Business.Abstracts;
+using Business.Abstracts;
 using Business.Dtos.Auth.Requests;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,6 +8,7 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [AllowAnonymous] // giriş ve kayıt herkese açık
     public class AuthsController : ControllerBase
     {
         private IAuthService _authService;

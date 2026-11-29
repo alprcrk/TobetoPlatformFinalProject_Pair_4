@@ -1,7 +1,6 @@
 ﻿using Business.Abstracts;
-using Business.Dtos.Course.Requests;
 using Business.Dtos.User.Requests;
-using Microsoft.AspNetCore.Http;
+using Core.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApi.Controllers
@@ -16,16 +15,15 @@ namespace WebApi.Controllers
             _userService = userService;
         }
 
-        [HttpPost("Add")]
-        public async Task<IActionResult> AddAsync([FromBody] CreateUserRequest createUserRequest)
-        {
-            var result = await _userService.AddAsync(createUserRequest);
-            return Ok(result);
-        }
+        // Not: Kullanıcı oluşturma yalnızca api/Auths/register üzerinden yapılır.
+        // Eski "Add" endpoint'i şifre hash'ini doğrudan istemciden alıyordu ve kaldırıldı.
 
+        /// <summary>Kullanıcı yalnızca kendi bilgilerini güncelleyebilir (admin herkesi).</summary>
         [HttpPut("Update")]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateUserRequest updateUserRequest)
         {
+            if (!IsSelfOrAdmin(updateUserRequest.Id))
+                return Forbid();
             var result = await _userService.UpdateAsync(updateUserRequest);
             return Ok(result);
         }
@@ -33,10 +31,13 @@ namespace WebApi.Controllers
         [HttpDelete("Delete")]
         public async Task<IActionResult> DeleteAsync([FromQuery] Guid userId)
         {
+            if (!IsSelfOrAdmin(userId))
+                return Forbid();
             var result = await _userService.DeleteAsync(userId);
             return Ok(result);
         }
 
+        /// <summary>Tüm kullanıcıların listesi yalnızca admin içindir (UserManager'da SecuredOperation).</summary>
         [HttpGet("GetList")]
         public async Task<IActionResult> GetList()
         {
@@ -47,21 +48,25 @@ namespace WebApi.Controllers
         [HttpGet("GetById")]
         public async Task<IActionResult> GetById([FromQuery] Guid userId)
         {
+            if (!IsSelfOrAdmin(userId))
+                return Forbid();
             var result = await _userService.GetByIdAsync(userId);
             return Ok(result);
         }
-        [HttpGet("GetByMail")]
-        public async Task<IActionResult> GetByMail([FromQuery] string email)
-        {
-            var result = await _userService.GetByMailAsync(email);
-            return Ok(result);
-        }
+
+        // Eski "GetByMail" endpoint'i User entity'sini (PasswordHash ve PasswordSalt dahil)
+        // döndürüyordu; kaldırıldı. Yerine şifre bilgisi içermeyen GetUserByMail kullanılır.
+
         [HttpGet("GetUserByMail")]
         public async Task<IActionResult> GetUserByMail([FromQuery] string email)
         {
+            bool isSelf = string.Equals(User.GetEmail(), email, StringComparison.OrdinalIgnoreCase);
+            if (!isSelf && !User.IsAdmin())
+                return Forbid();
             var result = await _userService.GetUserByMailAsync(email);
             return Ok(result);
         }
+
+        private bool IsSelfOrAdmin(Guid userId) => User.GetUserId() == userId || User.IsAdmin();
     }
 }
-

@@ -15,7 +15,7 @@ namespace Business.Dtos.Experience.Requests
         public string Sector { get; set; }
         public string City { get; set; }
         public DateTime BusinessStartDate { get; set; }
-        public DateTime BusinessEndDate { get; set; }
+        public DateTime? BusinessEndDate { get; set; }
         public bool Status { get; set; }
         public string BusinessDescription { get; set; }
     }

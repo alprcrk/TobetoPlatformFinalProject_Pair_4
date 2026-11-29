@@ -1,4 +1,4 @@
-﻿using Autofac.Extras.DynamicProxy;
+using Autofac.Extras.DynamicProxy;
 using Castle.DynamicProxy;
 using System.Reflection;
 using Core.Utilities.Interceptors;
@@ -17,7 +17,10 @@ namespace Business.DependencyResolvers.Autofac
                 .EnableInterfaceInterceptors(new ProxyGenerationOptions()
                 {
                     Selector = new AspectInterceptorSelector()
-                }).SingleInstance();
+                })
+                // SingleInstance, istek bazlı (scoped) DbContext'i tüm kullanıcılar arasında
+                // paylaştırıyordu. Her HTTP isteği kendi örneklerini almalı.
+                .InstancePerLifetimeScope();
         }
     }
 }
