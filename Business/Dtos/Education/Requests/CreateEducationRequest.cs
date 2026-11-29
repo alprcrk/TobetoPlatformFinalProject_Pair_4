@@ -13,7 +13,7 @@ namespace Business.Dtos.Education.Requests
         public string University { get; set; }
         public string Department { get; set; }
         public DateTime StartOfYear { get; set; }
-        public DateTime GraduationYear { get; set; }
+        public DateTime? GraduationYear { get; set; }
         public bool Status { get; set; }
     }
 }

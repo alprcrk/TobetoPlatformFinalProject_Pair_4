@@ -21,7 +21,8 @@ namespace DataAccess.EntityConfigurations
             builder.Property(b => b.University).HasColumnName("University").IsRequired();
             builder.Property(b => b.Department).HasColumnName("Department").IsRequired();
             builder.Property(b => b.StartOfYear).HasColumnName("StartOfYear").IsRequired();
-            builder.Property(b => b.GraduationYear).HasColumnName("GraduationYear").IsRequired();
+            // Devam eden eğitimde mezuniyet tarihi boştur
+            builder.Property(b => b.GraduationYear).HasColumnName("GraduationYear");
             builder.Property(b => b.Status).HasColumnName("Status").IsRequired();
 
             builder.HasQueryFilter(b => !b.DeletedDate.HasValue);

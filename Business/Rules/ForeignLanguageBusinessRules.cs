@@ -12,29 +12,25 @@ namespace Business.Rules
 {
     public class ForeignLanguageBusinessRules : BaseBusinessRules<ForeignLanguage>
     {
-        private readonly IForeignLanguageService _foreignLanguageService;
         IForeignLanguageDal _foreignLanguageDal;
         IUserService _userService;
 
-        public ForeignLanguageBusinessRules
-            (IForeignLanguageService foreignLanguageService, IForeignLanguageDal foreignLanguageDal, IUserService userService) : base(foreignLanguageDal)
+        // Not: Eskiden IForeignLanguageService de enjekte ediliyordu. ForeignLanguageManager da bu
+        // kural sınıfına bağlı olduğundan döngüsel bağımlılık oluşuyor ve servis oluşturulamıyordu.
+        public ForeignLanguageBusinessRules(IForeignLanguageDal foreignLanguageDal, IUserService userService) : base(foreignLanguageDal)
         {
-            _foreignLanguageService = foreignLanguageService;
             _foreignLanguageDal = foreignLanguageDal;
             _userService = userService;
         }
 
-        public async Task LanguageExists(CreateForeignLanguageRequest getByNameForeignLanguageRequest)
+        /// <summary>Aynı dil aynı kullanıcıya ikinci kez eklenemez (diğer kullanıcıları etkilemez).</summary>
+        public async Task LanguageExists(CreateForeignLanguageRequest createForeignLanguageRequest)
         {
-            var result = await _foreignLanguageService.GetListAsync();
-            foreach (var item in result.Items)
-            {
-                if (item.LanguageList == getByNameForeignLanguageRequest.LanguageList)
-                {
-                    throw new BusinessException(BusinessMessages.LanguageExists);
-
-                }
-            }
+            var existing = await _foreignLanguageDal.GetAsync(f =>
+                f.UserId == createForeignLanguageRequest.UserId &&
+                f.LanguageList == createForeignLanguageRequest.LanguageList);
+            if (existing != null)
+                throw new BusinessException(BusinessMessages.LanguageExists);
         }
         public async Task CheckIfUserExists(Guid userId)
         {
