@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Microsoft.AspNetCore.Authorization;
+using Business.Abstracts;
 using Business.Dtos.PasswordReset.Requests;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,6 +7,9 @@ namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    // Sıfırlama kodları gizlidir; bu yönetim endpoint\'leri yalnızca admin içindir.
+    // Kullanıcılar şifre sıfırlamayı api/Auths/forgot-password ve reset-password ile yapar.
+    [Authorize(Roles = "admin")]
     public class PasswordResetsController : ControllerBase
     {
         IPasswordResetService _passwordResetService;

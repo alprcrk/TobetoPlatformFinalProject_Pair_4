@@ -16,11 +16,12 @@ namespace Business.Rules
             _socialMediaDal = socialMediaDal;
         }
 
-        public async Task MaximumCountIsThree()
+        // Eskiden sistemdeki TÜM hesaplar sayılıyordu ve 4. hesaptan sonra kimse ekleme yapamıyordu
+        public async Task MaximumCountIsThree(Guid userId)
         {
-            var result = await _socialMediaDal.GetListAsync();
+            var result = await _socialMediaDal.GetListAsync(s => s.UserId == userId);
 
-            if (result.Count > 3)
+            if (result.Count >= 3)
             {
                 throw new BusinessException(BusinessMessages.SocialMediaLimit);
             }

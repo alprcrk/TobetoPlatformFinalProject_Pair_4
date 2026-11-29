@@ -45,6 +45,7 @@ namespace Business.Concretes
             await _experienceBusinessRules.CheckIfExistsById(experienceId);
 
             Experience experience = await _experienceDal.GetAsync(p => p.Id == experienceId);
+            OwnershipGuard.EnsureOwner(experience.UserId);
             await _experienceDal.DeleteAsync(experience);
             return _mapper.Map<DeletedExperienceResponse>(experience);
         }
@@ -61,6 +62,7 @@ namespace Business.Concretes
             await _experienceBusinessRules.CheckIfUserExists(updateExperienceRequest.UserId);
 
             Experience experience = await _experienceDal.GetAsync(p => p.Id == updateExperienceRequest.Id);
+            OwnershipGuard.EnsureOwner(experience.UserId);
             _mapper.Map(updateExperienceRequest, experience);
             await _experienceDal.UpdateAsync(experience);
             return _mapper.Map<UpdatedExperienceResponse>(experience);

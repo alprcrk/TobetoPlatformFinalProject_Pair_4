@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Core.Extensions;
+using Business.Abstracts;
 using Business.Dtos.Certificate.Requests;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,7 +39,17 @@ namespace WebApi.Controllers
         [HttpGet("GetList")]
         public async Task<IActionResult> GetList()
         {
+            // Tüm kullanıcıların kişisel kayıtları yalnızca admin tarafından listelenebilir
+            if (!User.IsAdmin())
+                return Forbid();
             var result = await _certificateService.GetListAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("GetListByUserId")]
+        public async Task<IActionResult> GetListByUserId([FromQuery] Guid userId)
+        {
+            var result = await _certificateService.GetListByUserIdAsync(userId);
             return Ok(result);
         }
     }

@@ -16,5 +16,7 @@ namespace Business.Abstracts
         AccessToken CreateAccesToken(IUser user);
         Task<IUser> Login(UserLoginRequest userLoginRequest);
         Task<IUser> Register(UserRegisterRequest userRegisterRequest);
+        Task ForgotPasswordAsync(ForgotPasswordRequest forgotPasswordRequest);
+        Task ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest);
     }
 }

@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using Business.Dtos.Skill.Responses;
+using AutoMapper;
 using Business.Dtos.UserSkill.Requests;
 using Business.Dtos.UserSkill.Responses;
 using Core.DataAccess.Paging;
@@ -23,6 +24,13 @@ namespace Business.Profiles
 
 
             CreateMap<Paginate<UserSkill>, Paginate<GetListUserSkillResponse>>().ReverseMap();
+
+            // Kullanıcının yetkinlik listesi: Id = yetkinliğin Id'si, Name = yetkinliğin adı
+            // (eskiden bu eşleme tanımlı değildi ve GetListByUserId çalışma anında hata veriyordu)
+            CreateMap<UserSkill, GetListSkillResponse>()
+                .ForMember(d => d.Id, o => o.MapFrom(s => s.SkillId))
+                .ForMember(d => d.Name, o => o.MapFrom(s => s.Skill.Name));
+            CreateMap<Paginate<UserSkill>, Paginate<GetListSkillResponse>>();
 
         }
     }

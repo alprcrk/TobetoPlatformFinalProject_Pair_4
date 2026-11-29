@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Core.Extensions;
+using Business.Abstracts;
 using Business.Dtos.Announcement.Requests;
 using Business.Dtos.ForeignLanguage.Requests;
 using Microsoft.AspNetCore.Http;
@@ -40,6 +41,9 @@ namespace WebApi.Controllers
         [HttpGet("GetList")]
         public async Task<IActionResult> GetList()
         {
+            // Tüm kullanıcıların kişisel kayıtları yalnızca admin tarafından listelenebilir
+            if (!User.IsAdmin())
+                return Forbid();
             var result = await _foreignLanguageService.GetListAsync();
             return Ok(result);
         }
@@ -48,6 +52,13 @@ namespace WebApi.Controllers
         public async Task<IActionResult> GetById([FromQuery] Guid foreignLanguageId)
         {
             var result = await _foreignLanguageService.GetByIdAsync(foreignLanguageId);
+            return Ok(result);
+        }
+
+        [HttpGet("GetListByUserId")]
+        public async Task<IActionResult> GetListByUserId([FromQuery] Guid userId)
+        {
+            var result = await _foreignLanguageService.GetListByUserIdAsync(userId);
             return Ok(result);
         }
     }

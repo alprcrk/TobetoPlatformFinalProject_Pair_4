@@ -31,7 +31,13 @@ namespace Business.Concretes
 
         public async Task<CreatedUserSkillResponse> AddAsync(CreateUserSkillRequest createUserSkillRequest)
         {
+            UserSkill? existing = await _userSkillDal.GetAsync
+                (p => p.UserId == createUserSkillRequest.UserId && p.SkillId == createUserSkillRequest.SkillId);
+            if (existing != null)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Bu yetkinlik zaten ekli.");
+
             UserSkill userSkill = _mapper.Map<UserSkill>(createUserSkillRequest);
+            userSkill.Id = Guid.NewGuid();
 
             var createdUserSkill = await _userSkillDal.AddAsync(userSkill);
 
@@ -44,6 +50,8 @@ namespace Business.Concretes
         {
             UserSkill userSkill = await _userSkillDal.GetAsync
                 (p => p.UserId == deleteUserSkillRequest.UserId && p.SkillId == deleteUserSkillRequest.SkillId);
+            if (userSkill == null)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Yetkinlik bulunamadı.");
             await _userSkillDal.DeleteAsync(userSkill);
             return _mapper.Map<DeletedUserSkillResponse>(userSkill);
         }
@@ -57,7 +65,8 @@ namespace Business.Concretes
 
         public async Task<Paginate<GetListSkillResponse>> GetListByUserIdAsync(Guid userId)
         {
-            var userSkills = await _userSkillDal.GetListAsync(us => us.UserId == userId);
+            // Yetkinlik adlarının dönebilmesi için Skill de yüklenir
+            var userSkills = await _userSkillDal.GetListAsync(us => us.UserId == userId, include: us => us.Include(s => s.Skill));
             var skills = _mapper.Map<Paginate<GetListSkillResponse>>(userSkills);
             return skills;
         }

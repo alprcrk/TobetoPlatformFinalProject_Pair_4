@@ -23,7 +23,7 @@ namespace Business.Concretes
             _certificateBusinessRules = certificateBusinessRules;
         }
 
-        [SecuredOperation("admin")]
+        // Kullanıcı kendi sertifikasını yönetir; sahiplik OwnershipGuard ve UserOwnershipFilter ile kontrol edilir
         public async Task<CreatedCertificateResponse> AddAsync(CreateCertificateRequest createCertificateRequest)
         {
             await _certificateBusinessRules.CheckIfUserExists(createCertificateRequest.UserId);
@@ -36,12 +36,13 @@ namespace Business.Concretes
             return _mapper.Map<CreatedCertificateResponse>(createdCertificate);
         }
 
-        [SecuredOperation("admin")]
+        // Kullanıcı kendi sertifikasını yönetir; sahiplik OwnershipGuard ve UserOwnershipFilter ile kontrol edilir
         public async Task<DeletedCertificateResponse> DeleteAsync(Guid certificateId)
         {
             await _certificateBusinessRules.CheckIfExistsById(certificateId);
 
             Certificate certificate = await _certificateDal.GetAsync(p => p.Id == certificateId);
+            OwnershipGuard.EnsureOwner(certificate.UserId);
             await _certificateDal.DeleteAsync(certificate);
             return _mapper.Map<DeletedCertificateResponse>(certificate);
         }
@@ -51,16 +52,23 @@ namespace Business.Concretes
             return _mapper.Map<Paginate<GetListCertificateResponse>>(data);
         }
 
-        [SecuredOperation("admin")]
+        // Kullanıcı kendi sertifikasını yönetir; sahiplik OwnershipGuard ve UserOwnershipFilter ile kontrol edilir
         public async Task<UpdatedCertificateResponse> UpdateAsync(UpdateCertificateRequest updateCertificateRequest)
         {
             await _certificateBusinessRules.CheckIfExistsById(updateCertificateRequest.Id);
             await _certificateBusinessRules.CheckIfUserExists(updateCertificateRequest.UserId);
 
             Certificate certificate = await _certificateDal.GetAsync(p => p.Id == updateCertificateRequest.Id);
+            OwnershipGuard.EnsureOwner(certificate.UserId);
             _mapper.Map(updateCertificateRequest, certificate);
             await _certificateDal.UpdateAsync(certificate);
             return _mapper.Map<UpdatedCertificateResponse>(certificate);
+        }
+
+        public async Task<Paginate<GetListCertificateResponse>> GetListByUserIdAsync(Guid userId)
+        {
+            var data = await _certificateDal.GetListAsync(x => x.UserId == userId);
+            return _mapper.Map<Paginate<GetListCertificateResponse>>(data);
         }
     }
 }

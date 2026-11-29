@@ -17,6 +17,11 @@ namespace DataAccess.EntityConfigurations
 
             builder.Property(b => b.Name).HasColumnName("Name").IsRequired();
             builder.Property(b => b.Url).HasColumnName("Url").IsRequired();
+            builder.Property(b => b.UserId).HasColumnName("UserId").IsRequired();
+
+            builder.HasOne(b => b.User)
+                .WithMany(u => u.SocialMediaAccounts)
+                .HasForeignKey(b => b.UserId);
 
             builder.HasQueryFilter(b => !b.DeletedDate.HasValue);
         }

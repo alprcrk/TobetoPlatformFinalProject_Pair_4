@@ -7,6 +7,7 @@ namespace Business.Abstracts
     public interface IForeignLanguageService
     {
         Task<Paginate<GetListForeignLanguageResponse>> GetListAsync();
+        Task<Paginate<GetListForeignLanguageResponse>> GetListByUserIdAsync(Guid userId);
         Task<CreatedForeignLanguageResponse> AddAsync(CreateForeignLanguageRequest createForeignLanguageRequest);
         Task<UpdatedForeignLanguageResponse> UpdateAsync(UpdateForeignLanguageRequest updateForeignLanguageRequest);
         Task<DeletedForeignLanguageResponse> DeleteAsync(Guid foreignLanguageId);

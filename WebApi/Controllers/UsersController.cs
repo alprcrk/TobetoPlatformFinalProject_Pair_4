@@ -67,6 +67,14 @@ namespace WebApi.Controllers
             return Ok(result);
         }
 
+        /// <summary>Mevcut şifre doğrulanarak şifre değiştirilir (UserId sahiplik filtresiyle kontrol edilir).</summary>
+        [HttpPut("ChangePassword")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest changePasswordRequest)
+        {
+            await _userService.ChangePasswordAsync(changePasswordRequest);
+            return Ok();
+        }
+
         private bool IsSelfOrAdmin(Guid userId) => User.GetUserId() == userId || User.IsAdmin();
     }
 }

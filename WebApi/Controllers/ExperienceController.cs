@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Core.Extensions;
+using Business.Abstracts;
 using Business.Dtos.Course.Requests;
 using Business.Dtos.Experience.Requests;
 using Microsoft.AspNetCore.Http;
@@ -40,6 +41,9 @@ namespace WebApi.Controllers
         [HttpGet("GetList")]
         public async Task<IActionResult> GetList()
         {
+            // Tüm kullanıcıların kişisel kayıtları yalnızca admin tarafından listelenebilir
+            if (!User.IsAdmin())
+                return Forbid();
             var result = await _experinceService.GetListAsync();
             return Ok(result);
         }

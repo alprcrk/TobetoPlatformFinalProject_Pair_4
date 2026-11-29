@@ -14,6 +14,7 @@ namespace Business.Abstracts
     public interface ISocialMediaService
     {
         Task<Paginate<GetListSocialMediaResponse>> GetListAsync();
+        Task<Paginate<GetListSocialMediaResponse>> GetListByUserIdAsync(Guid userId);
         Task<CreatedSocialMediaResponse> AddAsync(CreateSocialMediaRequest createSocialMediaRequest);
         Task<UpdatedSocialMediaResponse> UpdateAsync(UpdateSocialMediaRequest updateSocialMediaRequest);
         Task<DeletedSocialMediaResponse> DeleteAsync(DeleteSocialMediaRequest deleteSocialMediaRequest);

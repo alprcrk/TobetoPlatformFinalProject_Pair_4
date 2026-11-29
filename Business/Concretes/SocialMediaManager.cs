@@ -23,7 +23,7 @@ namespace Business.Concretes
         }
         public async Task<CreatedSocialMediaResponse> AddAsync(CreateSocialMediaRequest createSocialMediaRequest)
         {
-            await _socialMediaBusinessRules.MaximumCountIsThree();
+            await _socialMediaBusinessRules.MaximumCountIsThree(createSocialMediaRequest.UserId);
 
             SocialMedia socialMedia = _mapper.Map<SocialMedia>(createSocialMediaRequest);
             socialMedia.Id = Guid.NewGuid();
@@ -35,6 +35,9 @@ namespace Business.Concretes
         public async Task<DeletedSocialMediaResponse> DeleteAsync(DeleteSocialMediaRequest deleteSocialMediaRequest)
         {
             SocialMedia socialMediaAccount = await _socialMediaDal.GetAsync(p => p.Id == deleteSocialMediaRequest.Id);
+            if (socialMediaAccount == null)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Kayıt bulunamadı.");
+            OwnershipGuard.EnsureOwner(socialMediaAccount.UserId);
             await _socialMediaDal.DeleteAsync(socialMediaAccount);
             return _mapper.Map<DeletedSocialMediaResponse>(socialMediaAccount);
         }
@@ -48,9 +51,18 @@ namespace Business.Concretes
         public async Task<UpdatedSocialMediaResponse> UpdateAsync(UpdateSocialMediaRequest updateSocialMediaRequest)
         {
             SocialMedia socialMediaAccount = await _socialMediaDal.GetAsync(p => p.Id == updateSocialMediaRequest.Id);
+            if (socialMediaAccount == null)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Kayıt bulunamadı.");
+            OwnershipGuard.EnsureOwner(socialMediaAccount.UserId);
             _mapper.Map(updateSocialMediaRequest, socialMediaAccount);
             await _socialMediaDal.UpdateAsync(socialMediaAccount);
             return _mapper.Map<UpdatedSocialMediaResponse>(socialMediaAccount);
+        }
+
+        public async Task<Paginate<GetListSocialMediaResponse>> GetListByUserIdAsync(Guid userId)
+        {
+            var data = await _socialMediaDal.GetListAsync(x => x.UserId == userId);
+            return _mapper.Map<Paginate<GetListSocialMediaResponse>>(data);
         }
     }
 }

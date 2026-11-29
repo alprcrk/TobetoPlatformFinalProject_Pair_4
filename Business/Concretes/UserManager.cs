@@ -55,13 +55,7 @@ namespace Business.Concretes
 
             User user = await _userDal.GetAsync(p => p.Id == updateUserRequest.Id);
             _mapper.Map(updateUserRequest, user);
-            // Password alanı entity'de olmadığı için eskiden sessizce yok sayılıyordu
-            if (!string.IsNullOrWhiteSpace(updateUserRequest.Password))
-            {
-                HashingHelper.CreatePasswordHash(updateUserRequest.Password, out byte[] passwordHash, out byte[] passwordSalt);
-                user.PasswordHash = passwordHash;
-                user.PasswordSalt = passwordSalt;
-            }
+            // Şifre burada değiştirilmez; mevcut şifre doğrulaması için ChangePasswordAsync kullanılır
             await _userDal.UpdateAsync(user);
             return _mapper.Map<UpdatedUserResponse>(user);
         }
@@ -85,6 +79,24 @@ namespace Business.Concretes
         {
             User user = await _userBusinessRules.CheckIfExistsById(userId);
             return _mapper.Map<GetByIdUserResponse>(user);
+        }
+
+    
+
+        public async Task ChangePasswordAsync(ChangePasswordRequest changePasswordRequest)
+        {
+            User user = await _userBusinessRules.CheckIfExistsById(changePasswordRequest.UserId);
+
+            if (!HashingHelper.VerifyPasswordHash(changePasswordRequest.OldPassword ?? "", user.PasswordHash, user.PasswordSalt))
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Mevcut şifreniz hatalı.");
+
+            if (string.IsNullOrWhiteSpace(changePasswordRequest.NewPassword) || changePasswordRequest.NewPassword.Length < 6)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Yeni şifre en az 6 karakter olmalıdır.");
+
+            HashingHelper.CreatePasswordHash(changePasswordRequest.NewPassword, out byte[] passwordHash, out byte[] passwordSalt);
+            user.PasswordHash = passwordHash;
+            user.PasswordSalt = passwordSalt;
+            await _userDal.UpdateAsync(user);
         }
 
     }

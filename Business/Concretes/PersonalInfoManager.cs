@@ -38,6 +38,7 @@ namespace Business.Concretes
         public async Task<DeletedPersonalInfoResponse> DeleteAsync(DeletePersonalInfoRequest deletePersonalInfoRequest)
         {
             PersonalInfo personalInfo = await _personalInfoBusinessRules.CheckIfExistsById(deletePersonalInfoRequest.Id);
+            OwnershipGuard.EnsureOwner(personalInfo.UserId);
 
             PersonalInfo deletedPersonalInfo = await _personalInfoDal.DeleteAsync(personalInfo);
             return _mapper.Map<DeletedPersonalInfoResponse>(deletedPersonalInfo);
@@ -47,6 +48,8 @@ namespace Business.Concretes
         {
             PersonalInfo personalInfo = await _personalInfoDal.GetAsync
                 (p => p.Id == getPersonalInfoRequest.Id);
+            if (personalInfo != null)
+                OwnershipGuard.EnsureOwner(personalInfo.UserId);
             return _mapper.Map<GetPersonalInfoResponse>(personalInfo);
         }
 
@@ -65,6 +68,7 @@ namespace Business.Concretes
         public async Task<UpdatedPersonalInfoResponse> UpdateAsync(UpdatePersonalInfoRequest updatePersonalInfoRequest)
         {
             PersonalInfo personalInfo = await _personalInfoBusinessRules.CheckIfExistsById(updatePersonalInfoRequest.Id);
+            OwnershipGuard.EnsureOwner(personalInfo.UserId);
 
             _mapper.Map(updatePersonalInfoRequest, personalInfo);
             PersonalInfo updatedPersonalInfo = await _personalInfoDal.UpdateAsync(personalInfo);

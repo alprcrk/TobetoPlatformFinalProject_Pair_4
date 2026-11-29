@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Core.Extensions;
+using Business.Abstracts;
 using Business.Dtos.File.Requests;
 using Business.Dtos.File.Responses;
 using Core.DataAccess.Paging;
@@ -40,6 +41,9 @@ namespace WebApi.Controllers
         [HttpGet("GetList")]
         public async Task<IActionResult> GetList()
         {
+            // Tüm kullanıcıların kişisel kayıtları yalnızca admin tarafından listelenebilir
+            if (!User.IsAdmin())
+                return Forbid();
             var result = await _fileService.GetListAsync();
             return Ok(result);
         }

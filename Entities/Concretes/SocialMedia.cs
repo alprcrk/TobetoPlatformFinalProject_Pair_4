@@ -13,6 +13,9 @@ namespace Entities.Concretes
     {
         public string Name { get; set; }
         public string Url { get; set; }
+        // Hesabın sahibi (eskiden kullanıcıyla ilişkisi yoktu)
+        public Guid UserId { get; set; }
+        public User User { get; set; }
 
     }
 }

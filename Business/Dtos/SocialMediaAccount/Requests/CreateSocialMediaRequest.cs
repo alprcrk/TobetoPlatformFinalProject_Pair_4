@@ -10,5 +10,6 @@ namespace Business.Dtos.SocialMediaAccount.Requests
     {
         public string Name { get; set; }
         public string Url { get; set; }
+        public Guid UserId { get; set; }
     }
 }

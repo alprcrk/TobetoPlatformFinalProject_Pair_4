@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using DataAccess.Abstracts;
 using AutoMapper;
 using Business.Abstracts;
 using Business.Constants;
@@ -24,14 +26,22 @@ namespace Business.Concretes
         IMapper _mapper;
         ITokenHelper _tokenHelper;
         AuthBusinessRules _authBusinessRules;
-        
+        IPasswordResetDal _passwordResetDal;
+        IUserDal _userDal;
+        IMailService _mailService;
 
-        public AuthManager(IUserService userService, IMapper mapper, ITokenHelper tokenHelper, AuthBusinessRules authBusinessRules)
+        private static readonly TimeSpan PasswordResetLifetime = TimeSpan.FromHours(1);
+
+        public AuthManager(IUserService userService, IMapper mapper, ITokenHelper tokenHelper, AuthBusinessRules authBusinessRules,
+            IPasswordResetDal passwordResetDal, IUserDal userDal, IMailService mailService)
         {
             _userService = userService;
             _mapper = mapper;
             _tokenHelper = tokenHelper;
             _authBusinessRules = authBusinessRules;
+            _passwordResetDal = passwordResetDal;
+            _userDal = userDal;
+            _mailService = mailService;
         }
 
         public AccessToken CreateAccesToken(IUser user)
@@ -62,6 +72,52 @@ namespace Business.Concretes
             user.Id = createdUser.Id;
             return user;
         }
+    
+
+        /// <summary>
+        /// Şifre sıfırlama bağlantısı gönderir. E-posta kayıtlı olsun olmasın aynı şekilde döner,
+        /// böylece kayıtlı adresler dışarıdan tespit edilemez.
+        /// </summary>
+        public async Task ForgotPasswordAsync(ForgotPasswordRequest forgotPasswordRequest)
+        {
+            User? user = await _userService.GetByMailAsync(forgotPasswordRequest.Email ?? "");
+            if (user == null)
+                return;
+
+            string code = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+            await _passwordResetDal.AddAsync(new PasswordReset
+            {
+                Id = Guid.NewGuid(),
+                UserId = user.Id,
+                Code = code
+            });
+            await _mailService.SendPasswordResetMailAsync(user.Email, user.FirstName, code);
+        }
+
+        public async Task ResetPasswordAsync(ResetPasswordRequest resetPasswordRequest)
+        {
+            PasswordReset? passwordReset = await _passwordResetDal.GetAsync(
+                p => p.Code == resetPasswordRequest.Code && p.DeletedDate == null);
+
+            if (passwordReset == null || passwordReset.CreatedDate < DateTime.UtcNow - PasswordResetLifetime)
+                throw new BusinessException("Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.");
+
+            if (string.IsNullOrWhiteSpace(resetPasswordRequest.NewPassword) || resetPasswordRequest.NewPassword.Length < 6)
+                throw new BusinessException("Yeni şifre en az 6 karakter olmalıdır.");
+
+            User? user = await _userDal.GetAsync(u => u.Id == passwordReset.UserId);
+            if (user == null)
+                throw new BusinessException("Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.");
+
+            HashingHelper.CreatePasswordHash(resetPasswordRequest.NewPassword, out byte[] passwordHash, out byte[] passwordSalt);
+            user.PasswordHash = passwordHash;
+            user.PasswordSalt = passwordSalt;
+            await _userDal.UpdateAsync(user);
+
+            // Kod tek kullanımlıktır
+            await _passwordResetDal.DeleteAsync(passwordReset);
+        }
+
     }
 
 

@@ -1,4 +1,5 @@
-﻿using Business.Abstracts;
+﻿using Core.Extensions;
+using Business.Abstracts;
 using Business.Dtos.Course.Requests;
 using Business.Dtos.SocialMediaAccount.Requests;
 using Microsoft.AspNetCore.Http;
@@ -40,7 +41,17 @@ namespace WebApi.Controllers
         [HttpGet("GetList")]
         public async Task<IActionResult> GetListAsync()
         {
+            // Tüm kullanıcıların kişisel kayıtları yalnızca admin tarafından listelenebilir
+            if (!User.IsAdmin())
+                return Forbid();
             var result = await _socialMediaService.GetListAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("GetListByUserId")]
+        public async Task<IActionResult> GetListByUserId([FromQuery] Guid userId)
+        {
+            var result = await _socialMediaService.GetListByUserIdAsync(userId);
             return Ok(result);
         }
     }

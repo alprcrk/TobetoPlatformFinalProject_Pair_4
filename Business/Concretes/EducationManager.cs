@@ -36,6 +36,7 @@ namespace Business.Concretes
             await _educationBusinessRules.CheckIfExistsById(educationId);
 
             Education education = await _educationDal.GetAsync(p => p.Id == educationId);
+            OwnershipGuard.EnsureOwner(education.UserId);
             await _educationDal.DeleteAsync(education);
             return _mapper.Map<DeletedEducationResponse>(education);
         }
@@ -45,6 +46,7 @@ namespace Business.Concretes
             await _educationBusinessRules.CheckIfExistsById(educationId);
 
             var result = await _educationDal.GetAsync(e => e.Id == educationId);
+            OwnershipGuard.EnsureOwner(result.UserId);
             return _mapper.Map<GetEducationResponse>(result);
         }
 
@@ -62,6 +64,9 @@ namespace Business.Concretes
 
             Education education = await _educationDal.GetAsync
                 (e => e.Id == updateEducationRequest.Id && e.UserId == updateEducationRequest.UserId);
+            if (education == null)
+                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Kayıt bulunamadı.");
+            OwnershipGuard.EnsureOwner(education.UserId);
             _mapper.Map(updateEducationRequest, education);
             education = await _educationDal.UpdateAsync(education);
             return _mapper.Map<UpdatedEducationResponse>(education);

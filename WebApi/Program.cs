@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using WebApi.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,8 @@ builder.Services.AddControllers(options =>
 {
     // Tüm endpoint'ler varsayılan olarak giriş ister; herkese açık olanlar [AllowAnonymous] ile işaretlenir
     options.Filters.Add(new AuthorizeFilter());
+    // Kullanıcılar yalnızca kendi verilerine (userId / UserId) erişebilir; admin hariç
+    options.Filters.Add<UserOwnershipFilter>();
 });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -72,6 +75,10 @@ builder.Services.AddCors(option =>
 });
 
 var tokenOptions = builder.Configuration.GetSection("TokenOptions").Get<TokenOptions>();
+if (string.IsNullOrWhiteSpace(tokenOptions?.SecurityKey))
+    throw new InvalidOperationException(
+        "TokenOptions:SecurityKey ayarlanmamış. Geliştirmede appsettings.Development.json, " +
+        "üretimde TokenOptions__SecurityKey ortam değişkeni kullanılmalıdır.");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

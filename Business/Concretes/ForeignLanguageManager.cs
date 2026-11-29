@@ -41,6 +41,7 @@ namespace Business.Concretes
             await _foreignLanguageBusinessRules.CheckIfExistsById(foreignLanguageId);
 
             ForeignLanguage foreignLanguage = await _foreignLanguageDal.GetAsync(p => p.Id == foreignLanguageId);
+            OwnershipGuard.EnsureOwner(foreignLanguage.UserId);
             await _foreignLanguageDal.DeleteAsync(foreignLanguage);
             return _mapper.Map<DeletedForeignLanguageResponse>(foreignLanguage);
         }
@@ -50,6 +51,7 @@ namespace Business.Concretes
             await _foreignLanguageBusinessRules.CheckIfExistsById(foreignLanguageId);
 
             ForeignLanguage foreignLanguage = await _foreignLanguageDal.GetAsync(p => p.Id == foreignLanguageId);
+            OwnershipGuard.EnsureOwner(foreignLanguage.UserId);
             return _mapper.Map<GetByIdForeignLanguageResponse>(foreignLanguage);
         }
 
@@ -65,9 +67,16 @@ namespace Business.Concretes
             await _foreignLanguageBusinessRules.CheckIfExistsById(updateForeignLanguageRequest.Id);
 
             ForeignLanguage foreignLanguage = await _foreignLanguageDal.GetAsync(p => p.Id == updateForeignLanguageRequest.Id);
+            OwnershipGuard.EnsureOwner(foreignLanguage.UserId);
             _mapper.Map(updateForeignLanguageRequest, foreignLanguage);
             await _foreignLanguageDal.UpdateAsync(foreignLanguage);
             return _mapper.Map<UpdatedForeignLanguageResponse>(foreignLanguage);
+        }
+
+        public async Task<Paginate<GetListForeignLanguageResponse>> GetListByUserIdAsync(Guid userId)
+        {
+            var data = await _foreignLanguageDal.GetListAsync(x => x.UserId == userId);
+            return _mapper.Map<Paginate<GetListForeignLanguageResponse>>(data);
         }
     }
 }

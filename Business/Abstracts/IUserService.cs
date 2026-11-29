@@ -16,5 +16,6 @@ namespace Business.Abstracts
         List<IOperationClaim> GetClaims(IUser user);
         Task<User> GetByMailAsync(string email);
         Task<GetUserResponse> GetUserByMailAsync(string email);
+        Task ChangePasswordAsync(ChangePasswordRequest changePasswordRequest);
     }
 }

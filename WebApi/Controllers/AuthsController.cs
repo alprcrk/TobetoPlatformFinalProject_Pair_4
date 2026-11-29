@@ -32,5 +32,21 @@ namespace WebApi.Controllers
             var result = _authService.CreateAccesToken(userRegister);
             return Ok(result);
         }
+    
+
+        [HttpPost("forgot-password")]
+        public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest forgotPasswordRequest)
+        {
+            await _authService.ForgotPasswordAsync(forgotPasswordRequest);
+            return Ok();
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<ActionResult> ResetPassword(ResetPasswordRequest resetPasswordRequest)
+        {
+            await _authService.ResetPasswordAsync(resetPasswordRequest);
+            return Ok();
+        }
+
     }
 }
