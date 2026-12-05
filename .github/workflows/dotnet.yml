@@ -1,0 +1,19 @@
+name: Backend derleme ve testler
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "7.0.x"
+      - name: Paketleri geri yükle
+        run: dotnet restore TobetoPlatformFinalProject_Pair_4.sln
+      - name: Derle
+        run: dotnet build TobetoPlatformFinalProject_Pair_4.sln --no-restore -c Release -warnaserror:false
