@@ -67,7 +67,8 @@ namespace Business.Concretes
 
         public async Task<User> GetByMailAsync(string mail)
         {
-            return await _userDal.GetAsync(u => u.Email == mail);
+            string normalized = Business.Rules.PasswordPolicy.NormalizeEmail(mail);
+            return await _userDal.GetAsync(u => u.Email == normalized);
         }
         public async Task<GetUserResponse> GetUserByMailAsync(string mail)
         {
@@ -90,8 +91,7 @@ namespace Business.Concretes
             if (!HashingHelper.VerifyPasswordHash(changePasswordRequest.OldPassword ?? "", user.PasswordHash, user.PasswordSalt))
                 throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Mevcut şifreniz hatalı.");
 
-            if (string.IsNullOrWhiteSpace(changePasswordRequest.NewPassword) || changePasswordRequest.NewPassword.Length < 6)
-                throw new Core.CrossCuttingConcerns.Exceptions.Types.BusinessException("Yeni şifre en az 6 karakter olmalıdır.");
+            Business.Rules.PasswordPolicy.Ensure(changePasswordRequest.NewPassword);
 
             HashingHelper.CreatePasswordHash(changePasswordRequest.NewPassword, out byte[] passwordHash, out byte[] passwordSalt);
             user.PasswordHash = passwordHash;

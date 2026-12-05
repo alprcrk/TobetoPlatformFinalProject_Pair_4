@@ -61,6 +61,9 @@ namespace Business.Concretes
         [ValidationAspect(typeof(RegisterValidator))]
         public async Task<IUser> Register(UserRegisterRequest userRegisterRequest)
         {
+            userRegisterRequest.Email = PasswordPolicy.NormalizeEmail(userRegisterRequest.Email);
+            userRegisterRequest.FirstName = userRegisterRequest.FirstName.Trim();
+            userRegisterRequest.LastName = userRegisterRequest.LastName.Trim();
             await _authBusinessRules.UserExists(userRegisterRequest.Email);
 
             HashingHelper.CreatePasswordHash(userRegisterRequest.Password, out userRegisterRequest.passwordHash, out userRegisterRequest.passwordSalt);
@@ -102,8 +105,7 @@ namespace Business.Concretes
             if (passwordReset == null || passwordReset.CreatedDate < DateTime.UtcNow - PasswordResetLifetime)
                 throw new BusinessException("Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş.");
 
-            if (string.IsNullOrWhiteSpace(resetPasswordRequest.NewPassword) || resetPasswordRequest.NewPassword.Length < 6)
-                throw new BusinessException("Yeni şifre en az 6 karakter olmalıdır.");
+            PasswordPolicy.Ensure(resetPasswordRequest.NewPassword);
 
             User? user = await _userDal.GetAsync(u => u.Id == passwordReset.UserId);
             if (user == null)

@@ -11,7 +11,7 @@ public static class ApiClient
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    public static async Task<TestUser> RegisterAsync(HttpClient client, string? email = null, string password = "Sifre123")
+    public static async Task<TestUser> RegisterAsync(HttpClient client, string? email = null, string password = "Sifre1234")
     {
         email ??= $"kullanici-{Guid.NewGuid():N}@example.com";
         var response = await client.PostAsJsonAsync("/api/Auths/register",

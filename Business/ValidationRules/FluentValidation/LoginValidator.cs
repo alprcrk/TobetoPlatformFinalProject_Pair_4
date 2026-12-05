@@ -12,10 +12,9 @@ namespace Business.ValidationRules.FluentValidation
     {
         public LoginValidator()
         {
-            RuleFor(l => l.Email).NotEmpty();
-            RuleFor(l => l.Email).EmailAddress();
-            RuleFor(l => l.Password).NotEmpty();
-            RuleFor(l => l.Password).MinimumLength(6);
+            RuleFor(l => l.Email).NotEmpty().WithMessage("E-posta boş bırakılamaz.")
+                .EmailAddress().WithMessage("Geçerli bir e-posta adresi girin.");
+            RuleFor(l => l.Password).NotEmpty().WithMessage("Şifre boş bırakılamaz.");
         }
     }
 }
