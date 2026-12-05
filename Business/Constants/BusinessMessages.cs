@@ -6,7 +6,7 @@
         public static string CategoryCourseLimit = "Bir kategoride 20 adetten fazla kurs olamaz";
         public static string CourseNameAlreadyExists = "Bu kurs adında zaten bir kurs bulunmaktadır";
         public static string AuthorizationDenied = "Gerekli yetkiye sahip değilsiniz";
-        public static string LoginPasswordError = "Şifrenizi kontrol ediniz";
+        public static string LoginPasswordError = "E-posta veya şifre hatalı.";
         public static string LoginSuccess = "Giriş başarılı";
         public static string PasswordNull = "Parola boş olmamalı";
         public static string UserExists = "Kullanıcı kayıtlı";
@@ -15,7 +15,7 @@
         public static string OldPassword = "Yeni şifre , eski şifre ile aynı olamaz";
 
 
-        public static string UserNotExists = "Kullanıcı kayıtlı değil";
+        public static string UserNotExists = "E-posta veya şifre hatalı.";
         public static string SameCategoryName = "Aynı isimde bir kategori bulunamaz";
 
 

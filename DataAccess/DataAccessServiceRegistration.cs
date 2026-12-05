@@ -13,8 +13,27 @@ namespace DataAccess
     {
         public static IServiceCollection AddDataAccessServices(this IServiceCollection services, IConfiguration configuration)
         {
-            //services.AddDbContext<NorthwindContext>(options => options.UseInMemoryDatabase("nArchitecture"));
-            services.AddDbContext<TobetoContext>(options => options.UseSqlServer(configuration.GetConnectionString("Tobeto")));
+            // Veritabanı sağlayıcısı "Database:Provider" ayarından seçilir:
+            //   SqlServer (varsayılan) — asıl ortam
+            //   Sqlite    — tek dosyalık demo / canlı önizleme ortamı
+            //   InMemory  — otomatik testler
+            string provider = configuration["Database:Provider"] ?? "SqlServer";
+            string? connectionString = configuration.GetConnectionString("Tobeto");
+            services.AddDbContext<TobetoContext>(options =>
+            {
+                switch (provider.ToLowerInvariant())
+                {
+                    case "sqlite":
+                        options.UseSqlite(connectionString ?? "Data Source=tobeto.db");
+                        break;
+                    case "inmemory":
+                        options.UseInMemoryDatabase(configuration["Database:Name"] ?? "Tobeto");
+                        break;
+                    default:
+                        options.UseSqlServer(connectionString);
+                        break;
+                }
+            });
 
             services.AddScoped<IUserDal, EfUserDal>();
             services.AddScoped<ICourseDal, EfCourseDal>();

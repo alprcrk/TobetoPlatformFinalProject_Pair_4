@@ -6,14 +6,18 @@ on:
   pull_request:
 
 jobs:
-  build:
+  build-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "7.0.x"
+          dotnet-version: "10.0.x"
       - name: Paketleri geri yükle
         run: dotnet restore TobetoPlatformFinalProject_Pair_4.sln
+      - name: Güvenlik açığı olan paket kontrolü
+        run: dotnet list TobetoPlatformFinalProject_Pair_4.sln package --vulnerable --include-transitive
       - name: Derle
-        run: dotnet build TobetoPlatformFinalProject_Pair_4.sln --no-restore -c Release -warnaserror:false
+        run: dotnet build TobetoPlatformFinalProject_Pair_4.sln --no-restore -c Release
+      - name: Testler
+        run: dotnet test TobetoPlatformFinalProject_Pair_4.sln --no-build -c Release --logger "console;verbosity=normal"

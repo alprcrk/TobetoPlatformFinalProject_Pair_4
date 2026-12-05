@@ -55,7 +55,7 @@ namespace DataAccess.Contexts
         public TobetoContext(DbContextOptions dbContextOptions, IConfiguration configuration) : base(dbContextOptions)
         {
             Configuration = configuration;
-            Database.EnsureCreated();
+            // Şema artık her istekte değil, uygulama açılırken bir kez oluşturulur (DatabaseInitializer)
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

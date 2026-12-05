@@ -3,12 +3,14 @@ using Business.Dtos.Auth.Requests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     [AllowAnonymous] // giriş ve kayıt herkese açık
+    [EnableRateLimiting("auth")] // IP başına dakikada sınırlı istek
     public class AuthsController : ControllerBase
     {
         private IAuthService _authService;

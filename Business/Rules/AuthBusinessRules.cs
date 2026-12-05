@@ -28,12 +28,10 @@ namespace Business.Rules
         {
             var userToCheck = await _userService.GetByMailAsync(userLoginRequest.Email);
 
-            if (userToCheck == null)
-                throw new BusinessException(BusinessMessages.UserNotExists);
-
-            
-
-            else if ( !HashingHelper.VerifyPasswordHash(userLoginRequest.Password, userToCheck.PasswordHash, userToCheck.PasswordSalt))
+            // Kayıtlı olmayan e-posta ile yanlış şifre aynı mesajı döndürür;
+            // böylece hangi adreslerin kayıtlı olduğu dışarıdan tespit edilemez.
+            if (userToCheck == null ||
+                !HashingHelper.VerifyPasswordHash(userLoginRequest.Password, userToCheck.PasswordHash, userToCheck.PasswordSalt))
                 throw new BusinessException(BusinessMessages.LoginPasswordError);
 
             return userToCheck;

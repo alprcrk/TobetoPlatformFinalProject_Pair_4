@@ -13,6 +13,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Entities", "Entities\Entiti
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi", "WebApi\WebApi.csproj", "{3B31507C-2816-4D93-BEB2-6C17FAB2C390}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{56DC7E70-24D9-48E4-BF0F-896321E0055E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WebApi.Tests", "Tests\WebApi.Tests\WebApi.Tests.csproj", "{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,11 +43,18 @@ Global
 		{3B31507C-2816-4D93-BEB2-6C17FAB2C390}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3B31507C-2816-4D93-BEB2-6C17FAB2C390}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3B31507C-2816-4D93-BEB2-6C17FAB2C390}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {33DE94AD-FCDF-4564-8FC6-A4AC3E26979D}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F16540A3-AD8B-4C0B-B2F2-DB1D895D0D51} = {56DC7E70-24D9-48E4-BF0F-896321E0055E}
 	EndGlobalSection
 EndGlobal
