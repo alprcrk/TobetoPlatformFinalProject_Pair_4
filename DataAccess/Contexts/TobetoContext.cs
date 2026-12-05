@@ -1,3 +1,6 @@
+using Microsoft.EntityFrameworkCore.Metadata;
+using Core.Entities.Abstract;
+using System.Linq.Expressions;
 ﻿using Entities.Concretes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -61,6 +64,19 @@ namespace DataAccess.Contexts
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
+            // Silme işlemi kaydı fiziksel olarak silmez, DeletedDate doldurur (soft delete).
+            // Silinmiş kayıtların sorgularda görünmemesi için tüm varlıklara genel filtre eklenir;
+            // repository'deki withDeleted: true bu filtreyi IgnoreQueryFilters ile devre dışı bırakır.
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                if (!typeof(IEntityTimestamps).IsAssignableFrom(entityType.ClrType) || entityType.BaseType != null)
+                    continue;
+                var parameter = Expression.Parameter(entityType.ClrType, "e");
+                var deletedDate = Expression.Property(parameter, nameof(IEntityTimestamps.DeletedDate));
+                var notDeleted = Expression.Equal(deletedDate, Expression.Constant(null, typeof(DateTime?)));
+                entityType.SetQueryFilter(Expression.Lambda(notDeleted, parameter));
+            }
         }
     }
 }

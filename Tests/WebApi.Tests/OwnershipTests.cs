@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -61,5 +62,30 @@ public class OwnershipTests : IClassFixture<TobetoApiFactory>
     {
         var response = await _factory.CreateClient().GetAsync("/health");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+}
+
+public class SoftDeleteTests : IClassFixture<TobetoApiFactory>
+{
+    private readonly TobetoApiFactory _factory;
+    public SoftDeleteTests(TobetoApiFactory factory) => _factory = factory;
+
+    [Fact]
+    public async Task Deleted_records_are_hidden_but_kept_in_database()
+    {
+        var user = await ApiClient.RegisterAsync(_factory.CreateClient());
+        var client = _factory.CreateClient().As(user);
+        var add = await client.PostAsJsonAsync("/api/Experience/Add", new
+        {
+            userId = user.Id, companyName = "Firma", position = "Geliştirici", sector = "Yazılım", city = "Samsun",
+            businessStartDate = "2024-01-01", status = true, businessDescription = "-"
+        });
+        Guid id = (await add.JsonAsync()).GetProperty("id").GetGuid();
+        await client.DeleteAsync($"/api/Experience/Delete?experienceId={id}");
+
+        // Tekrar silmeye çalışmak "bulunamadı" hatası vermeli
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.DeleteAsync($"/api/Experience/Delete?experienceId={id}")).StatusCode);
+        // Kayıt veritabanında silindi olarak işaretli durur
+        Assert.True(_factory.WithDb(db => db.Experiences.IgnoreQueryFilters().Any(e => e.Id == id && e.DeletedDate != null)));
     }
 }
